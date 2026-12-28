@@ -8,7 +8,7 @@ const description =
   "Full stack developer working in Next.js, React, Node.js and MongoDB. Currently building Rinova, an AI product for healthcare billing, at Edge.";
 
 export const metadata = {
-  metadataBase: new URL("https://protfolio-two-theta.vercel.app"),
+  metadataBase: new URL("https://protfolio-umber-theta.vercel.app"),
   title,
   description,
   openGraph: { title, description, url: "/", type: "website", images: ["/work/leads-pedio.webp"] },
