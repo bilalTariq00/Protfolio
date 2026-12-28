@@ -124,7 +124,14 @@ export const timeline = [
     ],
   },
   {
-    year: 2025, title: "Associate Next.js Developer", place: "Cyberoide Tech", dates: "Mar 2025 to Dec 2025",
+    year: 2025, title: "React Developer (contract)", place: "Virtoxed Technologies", dates: "Aug 2025 to Nov 2025",
+    text: "Worked directly with the client, planned the full flow and built it independently.",
+    points: [
+      "Built management systems using Next.js, Vue and Material UI.",
+    ],
+  },
+  {
+    year: 2025, title: "Associate Next.js Developer", place: "Cyberoide Tech", dates: "Mar 2025 to Aug 2025",
     text: "Led development of several Next.js applications, from design through deployment.",
     points: [
       "Live streaming on LiveKit, with Web3 token earnings, for Boultlit.",
