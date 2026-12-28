@@ -1,29 +1,25 @@
-// app/api/contact/route.ts
-import { NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
+import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 
-// Ensure this route runs on the Node.js runtime (so nodemailer can spin up sockets)
-export const runtime = 'nodejs'
+export const runtime = "nodejs";
+
+const limits = { name: 100, email: 200, message: 5000 };
 
 export async function POST(request) {
-  const { name, email, message } = await request.json()
+  const body = await request.json().catch(() => null);
+  const valid =
+    body &&
+    Object.entries(limits).every(([k, max]) => typeof body[k] === "string" && body[k].trim() && body[k].length <= max) &&
+    /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(body.email);
+  if (!valid) return NextResponse.json({ error: "Missing or invalid fields" }, { status: 400 });
 
-  if (!name || !email || !message) {
-    return NextResponse.json(
-      { error: 'Missing fields' },
-      { status: 400 }
-    )
-  }
-
+  const { name, email, message } = body;
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT),
-    secure: false, // use true if you’re on port 465
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  })
+    secure: false, // use true on port 465
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
 
   try {
     await transporter.sendMail({
@@ -31,28 +27,11 @@ export async function POST(request) {
       to: process.env.CONTACT_TO,
       subject: `New message from ${name}`,
       replyTo: email,
-      text: `
-You got a new message via the website!
-
-Name: ${name}
-Email: ${email}
-
-Message:
-${message}
-      `,
-      html: `
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong><br/>${message.replace(/\n/g, '<br/>')}</p>
-      `,
-    })
-
-    return NextResponse.json({ success: true })
+      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+    });
+    return NextResponse.json({ success: true });
   } catch (err) {
-    console.error('Mail error:', err)
-    return NextResponse.json(
-      { error: 'Failed to send email' },
-      { status: 500 }
-    )
+    console.error("Mail error:", err);
+    return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
   }
 }
